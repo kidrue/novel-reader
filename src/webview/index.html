@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="{{CSP}}" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="{{STYLE_URI}}" />
+  <title>本地小说阅读器</title>
+</head>
+<body data-theme="sepia">
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-tab="shelf" role="tab">书架</button>
+    <button class="tab" data-tab="reader" role="tab">阅读</button>
+    <button class="tab" data-tab="settings" role="tab">设置</button>
+  </nav>
+
+  <main>
+    <!-- 书架 -->
+    <section class="view" data-view="shelf">
+      <div class="toolbar">
+        <button class="primary" id="btn-import">+ 导入 TXT</button>
+        <span class="hint">仅在本地读取，不上传任何数据</span>
+      </div>
+      <ul class="book-list" id="book-list"></ul>
+      <div class="empty" id="shelf-empty">书架空空如也，点击「导入 TXT」开始阅读。</div>
+    </section>
+
+    <!-- 阅读 -->
+    <section class="view hidden" data-view="reader">
+      <header class="reader-header">
+        <div class="reader-title" id="reader-title">未选择书籍</div>
+        <div class="reader-controls">
+          <button id="btn-prev" title="上一章">‹</button>
+          <select id="chapter-select" title="章节列表"></select>
+          <button id="btn-next" title="下一章">›</button>
+        </div>
+      </header>
+      <article class="reader-content" id="reader-content">
+        <p class="placeholder">请在书架选择一本书。</p>
+      </article>
+    </section>
+
+    <!-- 设置 -->
+    <section class="view hidden" data-view="settings">
+      <div class="setting-group">
+        <div class="setting-label">主题</div>
+        <div class="theme-options">
+          <button class="theme-card" data-theme-value="dark">
+            <div class="theme-preview dark"></div>
+            <div>深色</div>
+          </button>
+          <button class="theme-card" data-theme-value="light">
+            <div class="theme-preview light"></div>
+            <div>护眼</div>
+          </button>
+          <button class="theme-card" data-theme-value="sepia">
+            <div class="theme-preview sepia"></div>
+            <div>怀旧</div>
+          </button>
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <label class="setting-label" for="font-size">字号 <span id="font-size-val">18</span> px</label>
+        <input type="range" id="font-size" min="14" max="28" step="1" value="18" />
+      </div>
+
+      <div class="setting-group">
+        <label class="setting-label" for="font-family">字体（系统字体名）</label>
+        <input
+          type="text"
+          id="font-family"
+          placeholder="例如：微软雅黑、宋体、Consolas、Sarasa Mono SC ..."
+        />
+        <div class="hint">留空将使用编辑器默认字体。</div>
+      </div>
+
+      <div class="setting-group">
+        <div class="setting-label">隐私</div>
+        <div class="hint">本插件不发起任何网络请求，所有数据仅存储在 VS Code 本地。</div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script nonce="{{NONCE}}" src="{{SCRIPT_URI}}"></script>
+</body>
+</html>

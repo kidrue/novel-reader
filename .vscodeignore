@@ -1,0 +1,15 @@
+.vscode/**
+.vscode-test/**
+src/**
+node_modules/**
+!node_modules/iconv-lite/**
+!node_modules/chardet/**
+!node_modules/safer-buffer/**
+out/**/*.map
+.gitignore
+.eslintrc*
+tsconfig.json
+esbuild.js
+**/*.ts
+**/*.md
+!README.md

@@ -1,0 +1,76 @@
+{
+  "name": "vscode-novel-reader",
+  "displayName": "本地小说阅读器",
+  "description": "在 VS Code 侧边栏阅读本地 TXT 小说，纯本地运行，无任何网络请求。",
+  "version": "0.1.0",
+  "publisher": "local",
+  "engines": {
+    "vscode": "^1.75.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "keywords": [
+    "novel",
+    "reader",
+    "txt",
+    "小说",
+    "阅读"
+  ],
+  "activationEvents": [],
+  "main": "./out/extension.js",
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "novelReader",
+          "title": "小说阅读",
+          "icon": "icons/novel.svg"
+        }
+      ]
+    },
+    "views": {
+      "novelReader": [
+        {
+          "type": "webview",
+          "id": "novelReader.view",
+          "name": "书架与阅读",
+          "contextualTitle": "小说阅读"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "本地小说阅读器",
+      "properties": {
+        "novelReader.chapterRegex": {
+          "type": "string",
+          "default": "",
+          "description": "自定义章节匹配正则（按行匹配）。留空使用内置默认规则，支持 第X章/卷/回、Chapter X、序章、楔子、番外 等。"
+        },
+        "novelReader.maxFileSizeMB": {
+          "type": "number",
+          "default": 50,
+          "minimum": 1,
+          "maximum": 500,
+          "description": "可导入的 TXT 文件大小上限（MB）。"
+        }
+      }
+    }
+  },
+  "scripts": {
+    "build": "node esbuild.js --production",
+    "watch": "node esbuild.js --watch",
+    "package": "node esbuild.js --production && vsce package",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^18.19.0",
+    "@types/vscode": "^1.75.0",
+    "esbuild": "^0.20.0",
+    "typescript": "^5.3.0"
+  },
+  "dependencies": {
+    "chardet": "^2.0.0",
+    "iconv-lite": "^0.6.3"
+  }
+}
