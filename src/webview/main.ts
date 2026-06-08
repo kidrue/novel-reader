@@ -1,8 +1,6 @@
 import type {
-  BookMeta,
   ExtToWebMsg,
   PluginState,
-  ReadProgress,
   Settings,
   ThemeName,
   WebToExtMsg
@@ -21,8 +19,6 @@ const $ = <T extends HTMLElement = HTMLElement>(sel: string): T =>
   document.querySelector(sel) as T;
 
 let state: PluginState | null = null;
-let currentBook: BookMeta | null = null;
-let currentChapterIndex = 0;
 
 // ---------- Utilities ----------
 
@@ -139,53 +135,6 @@ function renderShelf(): void {
   }
 }
 
-function renderChapterContent(text: string, scrollRatio: number): void {
-  if (!currentBook) return;
-  const container = $('#reader-content');
-  const chapter = currentBook.chapters[currentChapterIndex];
-  const heading = chapter ? chapter.title : '';
-
-  container.innerHTML = '';
-  if (heading) {
-    const h = document.createElement('h2');
-    h.className = 'chapter-heading';
-    h.textContent = heading;
-    container.appendChild(h);
-  }
-
-  // Split by blank lines into paragraphs; preserve indentation via CSS text-indent.
-  const paragraphs = text
-    .split(/\n+/)
-    .map((s) => s.trim())
-    .filter((s) => s.length > 0 && s !== heading);
-
-  for (const p of paragraphs) {
-    const el = document.createElement('p');
-    el.textContent = p;
-    container.appendChild(el);
-  }
-
-  // Restore scroll position after layout.
-  requestAnimationFrame(() => {
-    const max = container.scrollHeight - container.clientHeight;
-    container.scrollTop = Math.max(0, Math.floor(max * scrollRatio));
-  });
-}
-
-function renderReaderHeader(): void {
-  if (!currentBook) return;
-  $('#reader-title').textContent = currentBook.title;
-  const select = $<HTMLSelectElement>('#chapter-select');
-  select.innerHTML = '';
-  currentBook.chapters.forEach((ch, i) => {
-    const opt = document.createElement('option');
-    opt.value = String(i);
-    opt.textContent = `${i + 1}. ${ch.title}`;
-    select.appendChild(opt);
-  });
-  select.value = String(currentChapterIndex);
-}
-
 // ---------- Event handlers ----------
 
 function bindUi(): void {
@@ -194,53 +143,6 @@ function bindUi(): void {
   });
 
   $('#btn-import').addEventListener('click', () => send({ type: 'importBook' }));
-
-  $('#btn-prev').addEventListener('click', () => {
-    if (!currentBook) return;
-    if (currentChapterIndex > 0) {
-      send({
-        type: 'loadChapter',
-        bookId: currentBook.id,
-        chapterIndex: currentChapterIndex - 1
-      });
-    } else {
-      toast('已是第一章');
-    }
-  });
-
-  $('#btn-next').addEventListener('click', () => {
-    if (!currentBook) return;
-    if (currentChapterIndex < currentBook.chapters.length - 1) {
-      send({
-        type: 'loadChapter',
-        bookId: currentBook.id,
-        chapterIndex: currentChapterIndex + 1
-      });
-    } else {
-      toast('已是最后一章');
-    }
-  });
-
-  $<HTMLSelectElement>('#chapter-select').addEventListener('change', (e) => {
-    if (!currentBook) return;
-    const idx = parseInt((e.target as HTMLSelectElement).value, 10);
-    send({ type: 'loadChapter', bookId: currentBook.id, chapterIndex: idx });
-  });
-
-  // Throttle scroll progress.
-  const saveScroll = debounce(() => {
-    if (!currentBook) return;
-    const el = $('#reader-content');
-    const max = el.scrollHeight - el.clientHeight;
-    const ratio = max > 0 ? el.scrollTop / max : 0;
-    send({
-      type: 'saveProgress',
-      bookId: currentBook.id,
-      chapterIndex: currentChapterIndex,
-      scrollRatio: Math.max(0, Math.min(1, ratio))
-    });
-  }, 400);
-  $('#reader-content').addEventListener('scroll', saveScroll);
 
   // Settings: theme cards.
   document.querySelectorAll<HTMLButtonElement>('.theme-card').forEach((card) => {
@@ -284,30 +186,10 @@ function handleInit(s: PluginState): void {
   state = s;
   applySettings(s.settings);
   renderShelf();
-  // Auto-restore last reading session.
+  // Auto-restore last reading session by opening the reader panel on the side.
   if (s.currentBookId && s.books[s.currentBookId]) {
     send({ type: 'openBook', bookId: s.currentBookId });
   }
-}
-
-function handleBookOpened(
-  book: BookMeta,
-  chapterIndex: number,
-  chapterText: string,
-  progress: ReadProgress
-): void {
-  currentBook = book;
-  currentChapterIndex = chapterIndex;
-  renderReaderHeader();
-  renderChapterContent(chapterText, progress.scrollRatio);
-  switchTab('reader');
-}
-
-function handleChapterText(chapterIndex: number, text: string, scrollRatio: number): void {
-  currentChapterIndex = chapterIndex;
-  const select = $<HTMLSelectElement>('#chapter-select');
-  if (select) select.value = String(chapterIndex);
-  renderChapterContent(text, scrollRatio);
 }
 
 window.addEventListener('message', (event) => {
@@ -319,12 +201,6 @@ window.addEventListener('message', (event) => {
     case 'stateUpdated':
       state = msg.state;
       renderShelf();
-      break;
-    case 'bookOpened':
-      handleBookOpened(msg.book, msg.chapterIndex, msg.chapterText, msg.progress);
-      break;
-    case 'chapterText':
-      handleChapterText(msg.chapterIndex, msg.text, msg.scrollRatio ?? 0);
       break;
     case 'error':
       toast(msg.message);

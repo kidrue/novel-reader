@@ -10,7 +10,6 @@
 <body data-theme="sepia">
   <nav class="tabs" role="tablist">
     <button class="tab active" data-tab="shelf" role="tab">书架</button>
-    <button class="tab" data-tab="reader" role="tab">阅读</button>
     <button class="tab" data-tab="settings" role="tab">设置</button>
   </nav>
 
@@ -23,21 +22,6 @@
       </div>
       <ul class="book-list" id="book-list"></ul>
       <div class="empty" id="shelf-empty">书架空空如也，点击「导入 TXT」开始阅读。</div>
-    </section>
-
-    <!-- 阅读 -->
-    <section class="view hidden" data-view="reader">
-      <header class="reader-header">
-        <div class="reader-title" id="reader-title">未选择书籍</div>
-        <div class="reader-controls">
-          <button id="btn-prev" title="上一章">‹</button>
-          <select id="chapter-select" title="章节列表"></select>
-          <button id="btn-next" title="下一章">›</button>
-        </div>
-      </header>
-      <article class="reader-content" id="reader-content">
-        <p class="placeholder">请在书架选择一本书。</p>
-      </article>
     </section>
 
     <!-- 设置 -->

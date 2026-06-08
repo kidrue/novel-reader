@@ -2,8 +2,9 @@ import * as fs from 'fs';
 import * as path from 'path';
 import * as vscode from 'vscode';
 import { ExtToWebMsg, WebToExtMsg } from './types';
-import { importBook, loadChapterText, pickTxtFile } from './services/bookService';
+import { importBook, pickTxtFile, clearDecodedCache } from './services/bookService';
 import { StorageService } from './services/storageService';
+import { NovelReaderPanel } from './novelReaderPanel';
 
 function getNonce(): string {
   const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
@@ -19,7 +20,8 @@ export class NovelReaderProvider implements vscode.WebviewViewProvider {
 
   constructor(
     private readonly context: vscode.ExtensionContext,
-    private readonly storage: StorageService
+    private readonly storage: StorageService,
+    private readonly readerPanel: NovelReaderPanel
   ) {}
 
   resolveWebviewView(webviewView: vscode.WebviewView): void {
@@ -67,36 +69,7 @@ export class NovelReaderProvider implements vscode.WebviewViewProvider {
         }
 
         case 'openBook': {
-          const book = this.storage.getBook(msg.bookId);
-          if (!book) {
-            this.postMessage({ type: 'error', message: '书籍不存在' });
-            return;
-          }
-          await this.storage.setCurrentBook(book.id);
-          const progress = this.storage.getProgress(book.id);
-          const chapterIndex = Math.min(progress.chapterIndex, book.chapters.length - 1);
-          const chapterText = await loadChapterText(book, chapterIndex);
-          this.postMessage({
-            type: 'bookOpened',
-            book,
-            chapterIndex,
-            chapterText,
-            progress: { chapterIndex, scrollRatio: progress.scrollRatio }
-          });
-          break;
-        }
-
-        case 'loadChapter': {
-          const book = this.storage.getBook(msg.bookId);
-          if (!book) return;
-          const text = await loadChapterText(book, msg.chapterIndex);
-          await this.storage.saveProgress(book.id, { chapterIndex: msg.chapterIndex, scrollRatio: 0 });
-          this.postMessage({
-            type: 'chapterText',
-            chapterIndex: msg.chapterIndex,
-            text,
-            scrollRatio: 0
-          });
+          await this.readerPanel.openBook(msg.bookId);
           break;
         }
 
@@ -109,12 +82,16 @@ export class NovelReaderProvider implements vscode.WebviewViewProvider {
 
         case 'updateSettings':
           await this.storage.updateSettings(msg.settings);
+          this.readerPanel.postSettings(this.storage.getState().settings);
           break;
 
-        case 'deleteBook':
+        case 'deleteBook': {
+          const book = this.storage.getBook(msg.bookId);
+          if (book) clearDecodedCache(book.path);
           await this.storage.deleteBook(msg.bookId);
           this.postMessage({ type: 'stateUpdated', state: this.storage.getState() });
           break;
+        }
       }
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err);

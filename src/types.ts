@@ -14,6 +14,7 @@ export interface BookMeta {
   addedAt: number;
   lastReadAt: number;
   chapters: ChapterIndex[];
+  chaptersVersion?: number; // parser version that produced `chapters`
 }
 
 export interface ReadProgress {
@@ -51,22 +52,24 @@ export const DEFAULT_STATE: PluginState = {
 
 export type ExtToWebMsg =
   | { type: 'init'; state: PluginState }
+  | { type: 'stateUpdated'; state: PluginState }
+  | { type: 'error'; message: string }
+  // Panel-only messages
   | {
-      type: 'bookOpened';
+      type: 'panelInit';
       book: BookMeta;
       chapterIndex: number;
       chapterText: string;
       progress: ReadProgress;
+      settings: Settings;
     }
   | { type: 'chapterText'; chapterIndex: number; text: string; scrollRatio?: number }
-  | { type: 'stateUpdated'; state: PluginState }
-  | { type: 'error'; message: string };
+  | { type: 'settingsUpdated'; settings: Settings };
 
 export type WebToExtMsg =
   | { type: 'ready' }
   | { type: 'importBook' }
   | { type: 'openBook'; bookId: string }
-  | { type: 'loadChapter'; bookId: string; chapterIndex: number }
   | {
       type: 'saveProgress';
       bookId: string;
@@ -74,4 +77,7 @@ export type WebToExtMsg =
       scrollRatio: number;
     }
   | { type: 'updateSettings'; settings: Partial<Settings> }
-  | { type: 'deleteBook'; bookId: string };
+  | { type: 'deleteBook'; bookId: string }
+  // Panel-only messages
+  | { type: 'panelReady' }
+  | { type: 'panelLoadChapter'; bookId: string; chapterIndex: number };

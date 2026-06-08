@@ -32,12 +32,26 @@ const webviewConfig = {
   logLevel: 'info'
 };
 
+/** @type {import('esbuild').BuildOptions} */
+const panelConfig = {
+  entryPoints: ['src/webview/panel.ts'],
+  bundle: true,
+  outfile: 'out/panel.js',
+  format: 'iife',
+  platform: 'browser',
+  target: 'es2020',
+  sourcemap: !production,
+  minify: production,
+  logLevel: 'info'
+};
+
 function copyAssets() {
   fs.mkdirSync('out', { recursive: true });
   // Copy webview HTML + CSS so the extension can load them by URI.
   fs.copyFileSync('src/webview/index.html', 'out/webview.html');
+  fs.copyFileSync('src/webview/panel.html', 'out/panel.html');
   fs.copyFileSync('src/webview/styles.css', 'out/webview.css');
-  console.log('[assets] copied webview.html, webview.css');
+  console.log('[assets] copied webview.html, panel.html, webview.css');
 }
 
 async function run() {
@@ -45,10 +59,11 @@ async function run() {
   if (watch) {
     const extCtx = await esbuild.context(extensionConfig);
     const webCtx = await esbuild.context(webviewConfig);
-    await Promise.all([extCtx.watch(), webCtx.watch()]);
+    const panelCtx = await esbuild.context(panelConfig);
+    await Promise.all([extCtx.watch(), webCtx.watch(), panelCtx.watch()]);
     // Watch HTML/CSS changes too.
     fs.watch('src/webview', { recursive: false }, (_evt, filename) => {
-      if (filename === 'index.html' || filename === 'styles.css') {
+      if (filename === 'index.html' || filename === 'panel.html' || filename === 'styles.css') {
         try { copyAssets(); } catch (e) { console.error('[assets] copy failed', e); }
       }
     });
@@ -56,7 +71,8 @@ async function run() {
   } else {
     await Promise.all([
       esbuild.build(extensionConfig),
-      esbuild.build(webviewConfig)
+      esbuild.build(webviewConfig),
+      esbuild.build(panelConfig)
     ]);
     console.log('[build] done');
   }

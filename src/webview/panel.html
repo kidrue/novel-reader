@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="{{CSP}}" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="{{STYLE_URI}}" />
+  <title>小说阅读</title>
+</head>
+<body data-theme="sepia">
+  <header class="reader-header">
+    <div class="reader-title" id="reader-title"></div>
+    <div class="reader-controls">
+      <button id="btn-prev" title="上一章">‹</button>
+      <select id="chapter-select" title="章节列表"></select>
+      <button id="btn-next" title="下一章">›</button>
+    </div>
+  </header>
+  <article class="reader-content" id="reader-content">
+    <p class="placeholder">正在加载…</p>
+  </article>
+  <div class="toast" id="toast"></div>
+  <script nonce="{{NONCE}}" src="{{PANEL_SCRIPT_URI}}"></script>
+</body>
+</html>
