@@ -28,13 +28,40 @@
     <!-- 阅读 -->
     <section class="view hidden" data-view="reader">
       <header class="reader-header">
-        <div class="reader-title" id="reader-title">未选择书籍</div>
-        <div class="reader-controls">
-          <button id="btn-prev" title="上一章">‹</button>
-          <select id="chapter-select" title="章节列表"></select>
-          <button id="btn-next" title="下一章">›</button>
+        <div class="reader-title-row">
+          <div class="reader-title" id="reader-title">未选择书籍</div>
+          <div class="reader-title-actions">
+            <button id="btn-bookmark" title="在当前位置添加书签">☆</button>
+            <button id="btn-toggle-panel" title="书签 / 搜索">≡</button>
+          </div>
         </div>
+        <div class="reader-controls">
+          <button id="btn-prev" title="上一章 (← / PageUp)">‹</button>
+          <select id="chapter-select" title="章节列表"></select>
+          <button id="btn-next" title="下一章 (→ / PageDown)">›</button>
+        </div>
+        <div class="reader-progress" id="reader-progress"></div>
       </header>
+
+      <aside class="reader-panel hidden" id="reader-panel">
+        <div class="panel-tabs">
+          <button class="panel-tab active" data-panel="bookmarks">书签</button>
+          <button class="panel-tab" data-panel="search">搜索</button>
+        </div>
+        <div class="panel-body" data-panel-body="bookmarks">
+          <ul class="bookmark-list" id="bookmark-list"></ul>
+          <div class="panel-empty" id="bookmark-empty">暂无书签。点击标题栏 ☆ 添加。</div>
+        </div>
+        <div class="panel-body hidden" data-panel-body="search">
+          <div class="search-bar">
+            <input type="text" id="search-input" placeholder="在本书中搜索…" />
+            <button id="btn-search" class="primary">查找</button>
+          </div>
+          <div class="search-meta" id="search-meta"></div>
+          <ul class="search-list" id="search-list"></ul>
+        </div>
+      </aside>
+
       <article class="reader-content" id="reader-content">
         <p class="placeholder">请在书架选择一本书。</p>
       </article>
@@ -73,6 +100,30 @@
           placeholder="例如：微软雅黑、宋体、Consolas、Sarasa Mono SC ..."
         />
         <div class="hint">留空将使用编辑器默认字体。</div>
+      </div>
+
+      <div class="setting-group">
+        <label class="setting-label" for="line-height">行距 <span id="line-height-val">1.8</span></label>
+        <input type="range" id="line-height" min="1.2" max="2.6" step="0.1" value="1.8" />
+      </div>
+
+      <div class="setting-group">
+        <label class="setting-label" for="para-spacing">段距 <span id="para-spacing-val">0.8</span> em</label>
+        <input type="range" id="para-spacing" min="0" max="2" step="0.1" value="0.8" />
+      </div>
+
+      <div class="setting-group">
+        <div class="setting-label">阅读宽度</div>
+        <div class="width-options">
+          <button class="width-card" data-width-value="narrow">窄</button>
+          <button class="width-card" data-width-value="medium">中</button>
+          <button class="width-card" data-width-value="wide">宽</button>
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <div class="setting-label">快捷键</div>
+        <div class="hint">←/PageUp 上一章 · →/PageDown 下一章 · 空格 向下翻页 · j/k 滚动</div>
       </div>
 
       <div class="setting-group">

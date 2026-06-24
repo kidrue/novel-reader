@@ -1,8 +1,15 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import * as vscode from 'vscode';
-import { ExtToWebMsg, WebToExtMsg } from './types';
-import { importBook, loadChapterText, pickTxtFile } from './services/bookService';
+import * as crypto from 'crypto';
+import { Bookmark, ExtToWebMsg, WebToExtMsg } from './types';
+import {
+  importBook,
+  loadChapterText,
+  pickTxtFile,
+  rescanChapters,
+  searchBook
+} from './services/bookService';
 import { StorageService } from './services/storageService';
 
 function getNonce(): string {
@@ -81,7 +88,8 @@ export class NovelReaderProvider implements vscode.WebviewViewProvider {
             book,
             chapterIndex,
             chapterText,
-            progress: { chapterIndex, scrollRatio: progress.scrollRatio }
+            progress: { chapterIndex, scrollRatio: progress.scrollRatio },
+            bookmarks: this.storage.getBookmarks(book.id)
           });
           break;
         }
@@ -95,7 +103,8 @@ export class NovelReaderProvider implements vscode.WebviewViewProvider {
             type: 'chapterText',
             chapterIndex: msg.chapterIndex,
             text,
-            scrollRatio: 0
+            scrollRatio: 0,
+            highlight: msg.highlight
           });
           break;
         }
@@ -115,6 +124,77 @@ export class NovelReaderProvider implements vscode.WebviewViewProvider {
           await this.storage.deleteBook(msg.bookId);
           this.postMessage({ type: 'stateUpdated', state: this.storage.getState() });
           break;
+
+        case 'rescanChapters': {
+          const book = this.storage.getBook(msg.bookId);
+          if (!book) return;
+          const updated = await rescanChapters(book, this.getUserChapterRegex());
+          await this.storage.upsertBook(updated);
+          // Clamp progress to the new chapter count.
+          const progress = this.storage.getProgress(updated.id);
+          if (progress.chapterIndex > updated.chapters.length - 1) {
+            await this.storage.saveProgress(updated.id, {
+              chapterIndex: updated.chapters.length - 1,
+              scrollRatio: 0
+            });
+          }
+          this.postMessage({ type: 'stateUpdated', state: this.storage.getState() });
+          break;
+        }
+
+        case 'addBookmark': {
+          const book = this.storage.getBook(msg.bookId);
+          if (!book) return;
+          const chapter = book.chapters[msg.chapterIndex];
+          const bookmark: Bookmark = {
+            id: crypto.randomUUID(),
+            chapterIndex: msg.chapterIndex,
+            chapterTitle: chapter ? chapter.title : '',
+            scrollRatio: msg.scrollRatio,
+            excerpt: msg.excerpt.slice(0, 60),
+            createdAt: Date.now()
+          };
+          const bookmarks = await this.storage.addBookmark(book.id, bookmark);
+          this.postMessage({ type: 'bookmarksUpdated', bookId: book.id, bookmarks });
+          break;
+        }
+
+        case 'deleteBookmark': {
+          const bookmarks = await this.storage.deleteBookmark(msg.bookId, msg.bookmarkId);
+          this.postMessage({ type: 'bookmarksUpdated', bookId: msg.bookId, bookmarks });
+          break;
+        }
+
+        case 'jumpBookmark': {
+          const book = this.storage.getBook(msg.bookId);
+          if (!book) return;
+          const bookmark = this.storage.getBookmarks(book.id).find((b) => b.id === msg.bookmarkId);
+          if (!bookmark) {
+            this.postMessage({ type: 'error', message: '书签不存在' });
+            return;
+          }
+          const chapterIndex = Math.min(bookmark.chapterIndex, book.chapters.length - 1);
+          const text = await loadChapterText(book, chapterIndex);
+          await this.storage.saveProgress(book.id, {
+            chapterIndex,
+            scrollRatio: bookmark.scrollRatio
+          });
+          this.postMessage({
+            type: 'chapterText',
+            chapterIndex,
+            text,
+            scrollRatio: bookmark.scrollRatio
+          });
+          break;
+        }
+
+        case 'searchBook': {
+          const book = this.storage.getBook(msg.bookId);
+          if (!book) return;
+          const hits = await searchBook(book, msg.keyword);
+          this.postMessage({ type: 'searchResults', keyword: msg.keyword, hits });
+          break;
+        }
       }
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err);

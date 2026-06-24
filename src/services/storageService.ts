@@ -1,6 +1,7 @@
 import * as vscode from 'vscode';
 import {
   BookMeta,
+  Bookmark,
   DEFAULT_SETTINGS,
   DEFAULT_STATE,
   PluginState,
@@ -19,10 +20,13 @@ export class StorageService {
   }
 
   private normalize(raw: PluginState | undefined): PluginState {
-    if (!raw) return { ...DEFAULT_STATE, settings: { ...DEFAULT_SETTINGS } };
+    if (!raw) {
+      return { ...DEFAULT_STATE, bookmarks: {}, settings: { ...DEFAULT_SETTINGS } };
+    }
     return {
       books: raw.books ?? {},
       progress: raw.progress ?? {},
+      bookmarks: raw.bookmarks ?? {},
       currentBookId: raw.currentBookId ?? null,
       settings: { ...DEFAULT_SETTINGS, ...(raw.settings ?? {}) }
     };
@@ -44,6 +48,7 @@ export class StorageService {
   async deleteBook(bookId: string): Promise<void> {
     delete this.state.books[bookId];
     delete this.state.progress[bookId];
+    delete this.state.bookmarks[bookId];
     if (this.state.currentBookId === bookId) {
       this.state.currentBookId = null;
     }
@@ -77,5 +82,28 @@ export class StorageService {
   async updateSettings(partial: Partial<Settings>): Promise<void> {
     this.state.settings = { ...this.state.settings, ...partial };
     await this.persist();
+  }
+
+  getBookmarks(bookId: string): Bookmark[] {
+    return this.state.bookmarks[bookId] ?? [];
+  }
+
+  async addBookmark(bookId: string, bookmark: Bookmark): Promise<Bookmark[]> {
+    const list = this.state.bookmarks[bookId] ?? [];
+    list.push(bookmark);
+    // Keep ordered by reading position for a sensible list.
+    list.sort((a, b) =>
+      a.chapterIndex - b.chapterIndex || a.scrollRatio - b.scrollRatio
+    );
+    this.state.bookmarks[bookId] = list;
+    await this.persist();
+    return list;
+  }
+
+  async deleteBookmark(bookId: string, bookmarkId: string): Promise<Bookmark[]> {
+    const list = (this.state.bookmarks[bookId] ?? []).filter((b) => b.id !== bookmarkId);
+    this.state.bookmarks[bookId] = list;
+    await this.persist();
+    return list;
   }
 }

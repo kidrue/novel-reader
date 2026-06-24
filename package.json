@@ -2,7 +2,7 @@
   "name": "vscode-novel-reader",
   "displayName": "本地小说阅读器",
   "description": "在 VS Code 侧边栏阅读本地 TXT 小说，纯本地运行，无任何网络请求。",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "publisher": "local",
   "engines": {
     "vscode": "^1.75.0"
