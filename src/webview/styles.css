@@ -224,12 +224,43 @@ main {
   flex-shrink: 0;
 }
 
+.reader-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
 .reader-title {
   font-weight: 600;
-  margin-bottom: 6px;
+  flex: 1;
+  min-width: 0;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.reader-title-actions {
+  display: flex;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.reader-title-actions button {
+  padding: 2px 8px;
+  font-size: 14px;
+  line-height: 1;
+}
+
+.reader-title-actions button.marked {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.reader-progress {
+  margin-top: 6px;
+  font-size: 11px;
+  color: var(--text-muted);
 }
 
 .reader-controls {
@@ -249,9 +280,22 @@ main {
   overflow: auto;
   padding: 16px 18px 40px;
   font-size: var(--reader-font-size, 18px);
-  line-height: 1.8;
+  line-height: var(--reader-line-height, 1.8);
   white-space: pre-wrap;
   word-break: break-word;
+}
+
+.reader-content > * {
+  max-width: var(--reader-max-width, 100%);
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.reader-content mark {
+  background: var(--accent);
+  color: #fff;
+  border-radius: 2px;
+  padding: 0 1px;
 }
 
 .reader-content .placeholder {
@@ -266,7 +310,7 @@ main {
 }
 
 .reader-content p {
-  margin: 0 0 0.8em;
+  margin: 0 0 var(--reader-para-gap, 0.8em);
   text-indent: 2em;
 }
 
@@ -325,6 +369,168 @@ main {
 
 .theme-preview.sepia {
   background: #f4ecd8;
+}
+
+/* ---------- Reader side panel (bookmarks / search) ---------- */
+.reader-panel {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 78%;
+  max-width: 320px;
+  background: var(--bg-elevated);
+  border-left: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  z-index: 50;
+  box-shadow: -4px 0 12px rgba(0, 0, 0, 0.15);
+}
+
+.reader-panel.hidden {
+  display: none;
+}
+
+.panel-tabs {
+  display: flex;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.panel-tab {
+  flex: 1;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  padding: 8px 0;
+  color: var(--text-muted);
+  border-bottom: 2px solid transparent;
+}
+
+.panel-tab.active {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+
+.panel-body {
+  flex: 1;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.panel-body.hidden {
+  display: none;
+}
+
+.panel-empty {
+  padding: 16px;
+  color: var(--text-muted);
+  font-size: 12px;
+  text-align: center;
+}
+
+.bookmark-list,
+.search-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.bookmark-item,
+.search-item {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.bookmark-item:hover,
+.search-item:hover {
+  background: var(--hover);
+}
+
+.bookmark-item .bm-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  justify-content: space-between;
+}
+
+.bookmark-item .bm-title {
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bookmark-item .bm-del {
+  flex-shrink: 0;
+  padding: 0 6px;
+  font-size: 11px;
+}
+
+.bookmark-item .bm-excerpt,
+.search-item .se-snippet {
+  color: var(--text-muted);
+  margin-top: 3px;
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.search-item .se-title {
+  font-weight: 600;
+  color: var(--accent);
+  margin-bottom: 3px;
+}
+
+.search-item mark {
+  background: var(--accent);
+  color: #fff;
+  border-radius: 2px;
+}
+
+.search-bar {
+  display: flex;
+  gap: 6px;
+  padding: 10px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.search-bar input {
+  flex: 1;
+}
+
+.search-bar button {
+  flex-shrink: 0;
+}
+
+.search-meta {
+  padding: 6px 10px;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+/* ---------- Settings: reading width ---------- */
+.width-options {
+  display: flex;
+  gap: 8px;
+}
+
+.width-card {
+  flex: 1;
+  padding: 8px 4px;
+  border-radius: 6px;
+}
+
+.width-card.active {
+  border-color: var(--accent);
+  background: var(--hover);
+  color: var(--accent);
 }
 
 /* ---------- Toast ---------- */
